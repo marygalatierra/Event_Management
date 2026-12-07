@@ -1,0 +1,103 @@
+{% extends 'events/base.html' %}
+{% load static %}
+
+{% block title %}Events &mdash; EventFlow{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div>
+        <h1 class="h3 mb-1">Events</h1>
+        <p class="text-muted-slate mb-0">Browse, search, and manage all events across your organization.</p>
+    </div>
+    <div>
+        <a href="{% url 'event_create' %}" class="btn btn-ems-primary">
+            <i class="bi bi-plus-lg me-1"></i>Add New Event
+        </a>
+    </div>
+</div>
+
+<!-- Live Search Bar -->
+<div class="ems-card p-4 mb-4">
+    <div class="row g-3 align-items-center">
+        <div class="col-md-8">
+            <label for="live-search-input" class="form-label visually-hidden">Search events by title or venue</label>
+            <div class="ems-search-group">
+                <i class="bi bi-search ems-search-icon"></i>
+                <input
+                    type="search"
+                    id="live-search-input"
+                    class="form-control ems-search-input"
+                    value="{{ search_query }}"
+                    placeholder="Live search events by title, venue, or code..."
+                    data-api-url="{% url 'api_events' %}"
+                    autocomplete="off"
+                >
+            </div>
+        </div>
+        <div class="col-md-4 d-flex justify-content-md-end align-items-center gap-3">
+            <span id="live-search-status" class="small text-muted-slate"></span>
+            <span id="events-results-count" class="ems-code-pill">
+                {{ events|length }} event{{ events|length|pluralize }}
+            </span>
+        </div>
+    </div>
+</div>
+
+<!-- Events Table -->
+<div class="ems-table-wrapper">
+    <div class="table-responsive">
+        <table class="table ems-table align-middle">
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Title</th>
+                    <th>Venue</th>
+                    <th>Date</th>
+                    <th>Registered</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="events-table-body">
+                {% for event in events %}
+                <tr>
+                    <td><span class="ems-code-pill">{{ event.event_code }}</span></td>
+                    <td>
+                        <a href="{% url 'event_detail' event.pk %}" class="fw-semibold text-decoration-none" style="color: var(--ems-text-primary);">
+                            {{ event.title }}
+                        </a>
+                    </td>
+                    <td class="text-muted-slate">{{ event.venue }}</td>
+                    <td class="text-nowrap">{{ event.event_date|date:"M j, Y" }}</td>
+                    <td class="text-nowrap">
+                        <span class="fw-semibold">{{ event.participant_count }}</span>
+                        <span class="text-muted-slate">/ {{ event.capacity }}</span>
+                    </td>
+                    <td>
+                        <span class="ems-badge {{ event.badge_class }}">{{ event.status }}</span>
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a href="{% url 'event_update' event.pk %}" class="btn btn-sm btn-action-edit btn-edit-event me-1">
+                            Edit
+                        </a>
+                        <a href="{% url 'event_delete' event.pk %}" class="btn btn-sm btn-action-delete btn-delete-event">
+                            Delete
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center py-5 text-muted-slate">
+                        No events found. Add your first event to get started.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'events/js/events_search.js' %}"></script>
+{% endblock %}

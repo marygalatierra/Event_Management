@@ -1,0 +1,106 @@
+{% extends 'events/base.html' %}
+
+{% block title %}{{ event.title }} &mdash; EventFlow{% endblock %}
+
+{% block content %}
+<div class="mb-3">
+    <a href="{% url 'event_list' %}" class="text-decoration-none text-muted-slate small">
+        <i class="bi bi-arrow-left me-1"></i>Back to Events
+    </a>
+</div>
+
+<div class="ems-card p-4 mb-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-start gap-3 mb-3">
+        <div>
+            <div class="d-flex align-items-center gap-2 mb-2">
+                <span class="ems-code-pill">{{ event.event_code }}</span>
+                <span class="ems-badge {{ event.badge_class }}">{{ event.status }}</span>
+            </div>
+            <h1 class="h3 mb-1">{{ event.title }}</h1>
+            <p class="text-muted-slate mb-0">
+                <i class="bi bi-geo-alt me-1"></i>{{ event.venue }}
+                <span class="mx-2">&bull;</span>
+                <i class="bi bi-calendar3 me-1"></i>{{ event.event_date|date:"F j, Y" }}
+            </p>
+        </div>
+
+        <div class="d-flex gap-2">
+            <a href="{% url 'participant_create' %}?event={{ event.pk }}" class="btn btn-ems-primary">
+                <i class="bi bi-person-plus me-1"></i>Add Participant
+            </a>
+            <a href="{% url 'event_update' event.pk %}" class="btn btn-action-edit btn-edit-event px-3 py-2">
+                Edit
+            </a>
+            <a href="{% url 'event_delete' event.pk %}" class="btn btn-action-delete btn-delete-event px-3 py-2">
+                Delete
+            </a>
+        </div>
+    </div>
+
+    {% if event.description %}
+    <div class="pt-3 mt-3 border-top">
+        <h2 class="h6 text-muted-slate text-uppercase mb-2" style="font-size: 0.78rem; letter-spacing: 0.04em;">Description</h2>
+        <p class="mb-0">{{ event.description|linebreaksbr }}</p>
+    </div>
+    {% endif %}
+
+    <div class="row g-3 pt-3 mt-3 border-top">
+        <div class="col-sm-4">
+            <div class="text-muted-slate small">Registered Participants</div>
+            <div class="fs-5 fw-semibold">{{ event.participant_count }} / {{ event.capacity }}</div>
+        </div>
+        <div class="col-sm-4">
+            <div class="text-muted-slate small">Capacity</div>
+            <div class="fs-5 fw-semibold">{{ event.capacity }} seats</div>
+        </div>
+        <div class="col-sm-4">
+            <div class="text-muted-slate small">Created</div>
+            <div class="fs-6 fw-medium text-muted-slate">{{ event.created_at|date:"M j, Y H:i" }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="ems-card p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 mb-0">Registered Participants ({{ participants|length }})</h2>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table ems-table align-middle">
+            <thead>
+                <tr>
+                    <th>Participant ID</th>
+                    <th>Full Name</th>
+                    <th>Email</th>
+                    <th>Status</th>
+                    <th>Registered</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for participant in participants %}
+                <tr>
+                    <td><span class="ems-code-pill">{{ participant.participant_id }}</span></td>
+                    <td class="fw-medium">{{ participant.full_name }}</td>
+                    <td class="text-muted-slate">{{ participant.email }}</td>
+                    <td>
+                        <span class="ems-badge {{ participant.badge_class }}">{{ participant.attendance_status }}</span>
+                    </td>
+                    <td class="text-muted-slate text-nowrap">{{ participant.registered_at|date:"M j, Y" }}</td>
+                    <td class="text-end text-nowrap">
+                        <a href="{% url 'participant_update' participant.pk %}" class="btn btn-sm btn-action-edit me-1">Edit</a>
+                        <a href="{% url 'participant_delete' participant.pk %}" class="btn btn-sm btn-action-delete">Delete</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center py-4 text-muted-slate">
+                        No participants registered for this event yet.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

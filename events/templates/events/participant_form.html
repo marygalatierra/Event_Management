@@ -1,0 +1,83 @@
+{% extends 'events/base.html' %}
+
+{% block title %}{{ page_title }} &mdash; EventFlow{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="mb-3">
+            <a href="{% url 'participant_list' %}" class="text-decoration-none text-muted-slate small">
+                <i class="bi bi-arrow-left me-1"></i>Back to Participants
+            </a>
+        </div>
+
+        <div class="ems-card p-4">
+            <div class="mb-4">
+                <h1 class="h4 mb-1">{{ page_title }}</h1>
+                <p class="text-muted-slate small mb-0">Enter attendee details and assign them to an event.</p>
+            </div>
+
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger" role="alert">
+                {% for error in form.non_field_errors %}
+                <div>{{ error }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label for="id_participant_id" class="form-label">Participant ID <span class="text-danger">*</span></label>
+                        {{ form.participant_id }}
+                        {% if form.participant_id.errors %}
+                        <div class="text-danger small mt-1">{{ form.participant_id.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="col-md-8">
+                        <label for="id_full_name" class="form-label">Full Name <span class="text-danger">*</span></label>
+                        {{ form.full_name }}
+                        {% if form.full_name.errors %}
+                        <div class="text-danger small mt-1">{{ form.full_name.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="id_email" class="form-label">Email Address <span class="text-danger">*</span></label>
+                        {{ form.email }}
+                        {% if form.email.errors %}
+                        <div class="text-danger small mt-1">{{ form.email.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="id_attendance_status" class="form-label">Attendance Status <span class="text-danger">*</span></label>
+                        {{ form.attendance_status }}
+                        {% if form.attendance_status.errors %}
+                        <div class="text-danger small mt-1">{{ form.attendance_status.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="col-12">
+                        <label for="id_event" class="form-label">Event <span class="text-danger">*</span></label>
+                        {{ form.event }}
+                        {% if form.event.errors %}
+                        <div class="text-danger small mt-1">{{ form.event.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                    <a href="{% url 'participant_list' %}" class="btn btn-ems-secondary">Cancel</a>
+                    <button type="submit" id="btn-save-participant" class="btn btn-ems-primary">
+                        <i class="bi bi-check2 me-1"></i>{{ submit_label }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
